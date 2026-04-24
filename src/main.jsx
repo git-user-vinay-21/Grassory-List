@@ -7,6 +7,9 @@ import UserProvider from "./context/UserProvider.jsx";
 import ProductProvider from "./context/ProductProvider.jsx";
 import SuggestionProvider from "./context/SuggestionProvider.jsx";
 import { BrowserRouter } from "react-router-dom";
+import { applyTheme, getStoredTheme } from "./utils/theme.js";
+
+applyTheme(getStoredTheme());
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>

@@ -2,6 +2,7 @@ import axios from "axios";
 import React, { useState } from "react";
 import { createContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { pushActivity } from "../utils/activity.js";
 
 export const ProductContext = createContext();
 
@@ -83,6 +84,9 @@ function ProductProvider({ children }) {
 
         if (res.data.success) {
           await loadProducts();
+          pushActivity(
+            `${duplicateDecision === "replace" ? "Replaced" : "Updated"} product: ${payload.productName}`,
+          );
           navigator("/");
           return { success: true };
         }
@@ -95,6 +99,7 @@ function ProductProvider({ children }) {
 
       if (res.data.success) {
         await loadProducts();
+        pushActivity(`Added product: ${payload.productName}`);
         navigator("/");
         return { success: true };
       }
@@ -118,6 +123,7 @@ function ProductProvider({ children }) {
 
       if (res.data.success) {
         await loadProducts();
+        pushActivity(`Updated product: ${payload.productName}`);
         navigator("/");
         setEdit(false);
         setProduct(null);
@@ -142,6 +148,7 @@ function ProductProvider({ children }) {
 
       if (res.data.success) {
         await loadProducts();
+        pushActivity(`Deleted product: ${payload.productName}`);
         navigator("/");
       }
     } catch (err) {
@@ -178,6 +185,7 @@ function ProductProvider({ children }) {
       );
 
       await loadProducts();
+      pushActivity(`Deleted ${matchingProducts.length} product(s)`);
       return true;
     } catch (err) {
       setError(err.message);

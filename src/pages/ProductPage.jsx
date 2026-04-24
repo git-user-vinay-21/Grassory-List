@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { ProductContext } from "../context/ProductProvider";
 import { SuggestionContext } from "../context/SuggestionProvider";
 import TopActionAlert from "../components/common/TopActionAlert";
@@ -89,9 +90,10 @@ const DATA = {
 };
 
 function ProductPage() {
+  const location = useLocation();
   const { error, addProduct, isEditable, editProduct, updateProduct } =
     useContext(ProductContext);
-  const { addSuggestion } = useContext(SuggestionContext);
+  const { addSuggestion, deleteSuggestionByMatch } = useContext(SuggestionContext);
   const sharedCardHeight = "clamp(320px, 58vh, 500px)";
 
   const [formData, setData] = useState({
@@ -106,12 +108,36 @@ function ProductPage() {
   const [duplicatePrompt, setDuplicatePrompt] = useState(null);
   const [isResolvingDuplicate, setIsResolvingDuplicate] = useState(false);
 
+  const suggestionPrefill = location?.state?.fromSuggestion
+    ? location?.state?.suggestion
+    : null;
+
   useEffect(() => {
     if (isEditable && editProduct) {
       setData(editProduct);
       setPreview(editProduct.productImage);
-    } else reset();
-  }, [isEditable, editProduct]);
+      return;
+    }
+
+    if (suggestionPrefill) {
+      const fallbackImage =
+        DATA[suggestionPrefill.productCategory]?.[suggestionPrefill.productName] ||
+        "";
+      const img = suggestionPrefill.productImage || fallbackImage || "";
+
+      setData({
+        productCategory: suggestionPrefill.productCategory || "",
+        productName: suggestionPrefill.productName || "",
+        productQuantity: String(suggestionPrefill.productQuantity ?? ""),
+        productUnit: suggestionPrefill.productUnit || "",
+        productImage: img,
+      });
+      setPreview(img);
+      return;
+    }
+
+    reset();
+  }, [isEditable, editProduct, suggestionPrefill]);
 
   const reset = () => {
     setData({
@@ -163,7 +189,13 @@ function ProductPage() {
         return;
       }
       success = Boolean(res?.success);
-      if (success) await addSuggestion({ ...formData, productQuantity: 0 });
+      if (success) {
+        if (suggestionPrefill) {
+          await deleteSuggestionByMatch(suggestionPrefill);
+        } else {
+          await addSuggestion({ ...formData, productQuantity: 0 });
+        }
+      }
     }
 
     if (success) reset();
@@ -184,7 +216,11 @@ function ProductPage() {
       });
 
       if (res?.success) {
-        await addSuggestion({ ...duplicatePrompt.payload, productQuantity: 0 });
+        if (suggestionPrefill) {
+          await deleteSuggestionByMatch(suggestionPrefill);
+        } else {
+          await addSuggestion({ ...duplicatePrompt.payload, productQuantity: 0 });
+        }
         setDuplicatePrompt(null);
         reset();
       }
@@ -293,7 +329,7 @@ function ProductPage() {
             >
               <option value="">Select product</option>
               {formData.productCategory &&
-                Object.keys(DATA[formData.productCategory]).map((p) => (
+                Object.keys(DATA[formData.productCategory] || {}).map((p) => (
                   <option key={p}>{p}</option>
                 ))}
             </select>

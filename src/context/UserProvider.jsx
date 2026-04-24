@@ -1,6 +1,7 @@
 import React, { useState, createContext } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
+import { pushActivity, setLastLoginNow } from "../utils/activity.js";
 
 export const UserContext = createContext();
 
@@ -42,6 +43,8 @@ function UserProvider({ children }) {
           )
         );
         updateFooterImageIndex();
+        setLastLoginNow();
+        pushActivity("Logged in");
         setAuth(true);
         setError("");
         navigator("/");
@@ -82,6 +85,7 @@ function UserProvider({ children }) {
   /* ================= LOGOUT ================= */
   const logout = () => {
     updateFooterImageIndex();
+    pushActivity("Logged out");
     localStorage.removeItem("auth");
     localStorage.removeItem("token");
     localStorage.removeItem("currentUser");

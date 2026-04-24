@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { createContext, useState } from "react";
+import { pushActivity } from "../utils/activity.js";
 
 export const SuggestionContext = createContext();
 
@@ -38,6 +39,7 @@ function SuggestionProvider({ children }) {
 
       if (res.data.success) {
         await loadSuggestions();
+        pushActivity(`Added suggestion: ${payload.productName}`);
         return true;
       }
       return false;
@@ -59,6 +61,7 @@ function SuggestionProvider({ children }) {
       );
       if (res.data.success) {
         await loadSuggestions();
+        pushActivity(`Deleted suggestion: ${payload.productName}`);
         return true;
       }
       return false;
@@ -81,6 +84,7 @@ function SuggestionProvider({ children }) {
       });
       if (res.data.success) {
         await loadSuggestions();
+        pushActivity(`Deleted suggestion(s): ${payload.productName}`);
         return true;
       }
       return false;
